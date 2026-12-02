@@ -24,3 +24,62 @@ utilizar a extensao Live Server do VS Code ou um servidor local HTTP simples.
 
 AVISO
 Software demonstrativo, sem autenticacao e sem backend; nao usar para dados reais.
+
+REGISTRO DE EVOLUCAO - STOCKLAB 1.5 (PARCIAL)
+Data do registro: 01/12/2026
+Pasta de trabalho: Copia Stock Lab/StockLab (a pasta original StockLab foi preservada).
+Demanda: correcao do calculo do valor em estoque e da edicao de produto.
+Referencias consultadas:
+- Roteiro_Alunos_StockLab.pdf: compreender a versao existente, priorizar demandas
+  e preservar a versao original.
+- aulas/SENAI_Aula_04_Atividade_StockLab_Alunos.pdf: o exemplo de demanda pede
+  corrigir campo que nao era persistido ao editar; registrar arquivos, mudanca,
+  evidencia, resultado e proxima acao.
+- aulas/SENAI_Aula_05_Sem_Cronograma.pdf: integrar as alteracoes, documentar
+  limitacoes e nao declarar conclusao antes de a melhoria poder ser demonstrada.
+- Quadro Trello informado: o cartao e a prioridade exatos nao puderam ser lidos
+  nesta sessao; nao foram inventados.
+
+OBJETIVO E MOTIVO
+Manter coerentes o catalogo e a visao geral: o valor em estoque deve considerar
+quantidade e preco unitario, e uma alteracao de preco deve continuar salva depois
+que o produto e editado.
+
+ALTERACOES EM app.js
+1. Valor em estoque (render): o calculo agora soma preco unitario multiplicado
+   pela quantidade em estoque de cada produto (sum + p.price * p.stock). Antes,
+   somava apenas os precos unitarios, sem considerar o estoque.
+2. Edicao de produto (saveProduct): o campo de preco agora e copiado para o
+   produto editado (p.price = price). Antes, a tela aceitava o novo preco, mas o
+   objeto persistido mantinha o valor anterior.
+3. Validacao: o salvamento rejeita preco negativo, inclusive se a validacao HTML
+   do formulario for contornada. Preco zero continua permitido.
+
+O fluxo de saida ja reduz a quantidade do produto e foi mantido sem alteracoes.
+
+EVIDENCIA NO CODIGO
+Arquivo: app.js
+Localizacao aproximada: render(), linha 38; saveProduct(), linha 50.
+Trecho anterior da edicao: p.name=name; p.sku=sku; p.category=category; p.stock=stock;
+Trecho atual: inclui p.price=price junto dos demais campos.
+
+RESULTADO E ESTADO
+Implementado no codigo desta copia. A demonstracao no navegador ainda esta
+pendente; por isso, o resultado integrado nao e declarado como concluido. Para
+demonstrar, edite o preco de um produto, salve, confira o catalogo e o valor em
+estoque na Visao geral. Em seguida, recarregue a pagina e confirme que os dados
+continuam salvos neste navegador.
+
+PROXIMOS PASSOS / PENDENCIAS
+- Abrir o quadro Trello e registrar o ID, titulo, prioridade, responsavel e estado
+  real do cartao correspondente; o quadro nao ficou acessivel durante esta edicao.
+- Demonstrar a edicao e o calculo no navegador e anexar captura antes/depois ou
+  outra evidencia da equipe.
+- Atualizar o estado da demanda no Trello somente apos a demonstracao.
+
+LIMITACOES
+Os dados continuam apenas no localStorage deste navegador; nao ha sincronizacao,
+servidor ou banco de dados. A mudanca nao implementa autenticacao nem altera as
+demais telas. Nao foram produzidos casos formais de teste, conforme a orientacao
+didatica dos materiais; a demonstracao funcional ainda deve ser registrada pela
+equipe.
