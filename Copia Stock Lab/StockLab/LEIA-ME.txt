@@ -1,8 +1,9 @@
-STOCKLAB - VERSAO 1.4 | SISTEMA FICTICIO PARA ANALISE DE PROJETO
+STOCKLAB - VERSAO 1.5 | SISTEMA FICTICIO PARA ANALISE DE PROJETO
 
 1) Extraia todo o arquivo ZIP para uma pasta no computador.
 2) Abra o arquivo index.html no navegador Google Chrome ou Microsoft Edge.
-3) Explore as paginas Visao geral, Produtos, Movimentacoes e Sobre o sistema.
+3) Entre com o acesso demonstrativo (usuario: demo | senha: stocklab).
+   Depois explore as paginas Visao geral, Produtos, Movimentacoes e Sobre o sistema.
 4) Caso precise reiniciar as informacoes, clique em "Restaurar dados".
 5) Os registros ficam apenas no navegador utilizado; nao ha servidor ou banco externo.
 
@@ -23,63 +24,77 @@ Em navegadores que restringem armazenamento local em arquivos, a turma pode
 utilizar a extensao Live Server do VS Code ou um servidor local HTTP simples.
 
 AVISO
-Software demonstrativo, sem autenticacao e sem backend; nao usar para dados reais.
+Software demonstrativo. A tela de login e demonstrativa: nao existe autenticacao real,
+servidor ou backend, e o usuario/senha ficam visiveis no codigo. Nao usar para dados reais.
 
-REGISTRO DE EVOLUCAO - STOCKLAB 1.5 (PARCIAL)
-Data do registro: 01/12/2026
-Pasta de trabalho: Copia Stock Lab/StockLab (a pasta original StockLab foi preservada).
-Demanda: correcao do calculo do valor em estoque e da edicao de produto.
+REGISTRO DE EVOLUCAO - STOCKLAB 1.5
+Data do registro: 06/12/2026
+Pasta de trabalho: Copia Stock Lab/StockLab (a pasta original StockLab, versao 1.4, foi preservada).
+Quadro Trello: Stock Lab (cartoes MOV-01, VAL-02, PRO-03, BUS-04, UX-05, PRO-07, MOV-08,
+EXP-09, UX-10, UX-11, DUV-12 e DOC-14).
 Referencias consultadas:
 - Roteiro_Alunos_StockLab.pdf: compreender a versao existente, priorizar demandas
   e preservar a versao original.
-- aulas/SENAI_Aula_04_Atividade_StockLab_Alunos.pdf: o exemplo de demanda pede
-  corrigir campo que nao era persistido ao editar; registrar arquivos, mudanca,
+- aulas/SENAI_Aula_04_Atividade_StockLab_Alunos.pdf: registrar arquivos, mudanca,
   evidencia, resultado e proxima acao.
 - aulas/SENAI_Aula_05_Sem_Cronograma.pdf: integrar as alteracoes, documentar
   limitacoes e nao declarar conclusao antes de a melhoria poder ser demonstrada.
-- Quadro Trello informado: o cartao e a prioridade exatos nao puderam ser lidos
-  nesta sessao; nao foram inventados.
 
-OBJETIVO E MOTIVO
-Manter coerentes o catalogo e a visao geral: o valor em estoque deve considerar
-quantidade e preco unitario, e uma alteracao de preco deve continuar salva depois
-que o produto e editado.
+ALTERACOES EM app.js, index.html E styles.css
+MOV-01 (Concluido no Trello) - Saida de estoque (saveMovement): a saida agora subtrai a
+  quantidade do saldo (else p.stock -= quantity). Antes, so a entrada alterava o saldo.
+  Saidas antigas ja salvas no navegador nao sao corrigidas.
+VAL-02 - Valor em estoque (render): soma preco unitario x quantidade de cada produto
+  (sum + p.price * p.stock). Antes somava so os precos. Dados iniciais: de R$ 4.382,10
+  para R$ 25.072,00.
+  Em styles.css (.stat-number) o valor nao quebra mais de linha em telas estreitas.
+PRO-03 - Edicao de produto (saveProduct): o preco novo agora e copiado para o produto
+  (p.price = price). Antes a tela dizia "Produto atualizado", mas o preco antigo ficava.
+  O salvamento tambem rejeita preco negativo. Preco zero continua permitido (ver DUV-13).
+BUS-04 - Busca (filtered): a busca por nome ou codigo ignora maiusculas, minusculas e
+  acentos ("mouse" encontra "Mouse sem fio Pro"; "camera" encontra "Camera").
+UX-05 - Excluir com confirmacao ou inativar: excluir agora pede confirmacao e explica a
+  opcao Inativar. Produto inativo continua na tabela (marcado Inativo), mas sai dos
+  indicadores, da lista de estoque em atencao e da tela de movimentacao; pode ser
+  reativado. As movimentacoes passam a guardar o productId: renomear o produto atualiza
+  o nome no historico, e o historico de um produto excluido segue visivel com o aviso
+  "produto excluido". Os ids de produtos excluidos nao sao reaproveitados (nextProductId).
+  Dados salvos pela v1.4 sao ligados ao produto pelo nome na primeira abertura.
+  A exportacao CSV ganhou a coluna Situacao (Ativo/Inativo).
+PRO-07 - SKU unico: cadastro e edicao recusam um SKU ja usado por outro produto, sem
+  diferenciar maiusculas de minusculas.
+MOV-08 - Quantidade so por movimentacao: ao editar um produto, o campo quantidade fica
+  somente leitura, com aviso. Para mudar o saldo, registre uma entrada ou saida.
+  No cadastro de produto novo a quantidade inicial continua editavel.
+EXP-09 - Exportar CSV: o preco sai com virgula decimal (ex.: 99,90) e textos que comecam
+  com =, +, - ou @ recebem um apostrofo na frente, para o Excel nao ler como formula.
+UX-10 - Teclado: contorno de foco visivel em botoes, campos e menu; o item ativo do menu
+  recebe aria-current; o primeiro campo de cada janela recebe o foco ao abrir.
+UX-11 - Categorias: lista unica (CATEGORIES, em app.js) usada no filtro e no formulario.
+  Cadastrar categorias novas pela tela nao foi implementado (depende do cliente).
+DUV-12 - Login demonstrativo: tela de entrada, mensagens de erro, botao Sair e aviso de
+  acesso demonstrativo. Usuario: demo | senha: stocklab. A sessao guarda so o nome do
+  usuario em sessionStorage; a senha nunca e gravada no navegador. NAO e autenticacao
+  real: o usuario e a senha estao no codigo, e nao ha perfis (gerente/funcionario).
+DOC-14 - Este registro e a identificacao da versao 1.5 nas telas. A chave do localStorage
+  (stocklab.demo.v14) foi mantida de proposito, para nao perder dados ja salvos.
 
-ALTERACOES EM app.js
-1. Valor em estoque (render): o calculo agora soma preco unitario multiplicado
-   pela quantidade em estoque de cada produto (sum + p.price * p.stock). Antes,
-   somava apenas os precos unitarios, sem considerar o estoque.
-2. Edicao de produto (saveProduct): o campo de preco agora e copiado para o
-   produto editado (p.price = price). Antes, a tela aceitava o novo preco, mas o
-   objeto persistido mantinha o valor anterior.
-3. Validacao: o salvamento rejeita preco negativo, inclusive se a validacao HTML
-   do formulario for contornada. Preco zero continua permitido.
-
-O fluxo de saida ja reduz a quantidade do produto e foi mantido sem alteracoes.
-
-EVIDENCIA NO CODIGO
-Arquivo: app.js
-Localizacao aproximada: render(), linha 38; saveProduct(), linha 50.
-Trecho anterior da edicao: p.name=name; p.sku=sku; p.category=category; p.stock=stock;
-Trecho atual: inclui p.price=price junto dos demais campos.
+CONFERENCIA
+As alteracoes acima foram exercitadas em um navegador (Chromium) com verificacoes
+automaticas: login valido e invalido, sessao ao recarregar, SKU repetido, edicao sem
+mudar a quantidade, entrada e saida, saida maior que o saldo, exportar CSV, foco do
+teclado e ausencia de erros no console. Isso NAO substitui a demonstracao da equipe.
 
 RESULTADO E ESTADO
-Implementado no codigo desta copia. A demonstracao no navegador ainda esta
-pendente; por isso, o resultado integrado nao e declarado como concluido. Para
-demonstrar, edite o preco de um produto, salve, confira o catalogo e o valor em
-estoque na Visao geral. Em seguida, recarregue a pagina e confirme que os dados
-continuam salvos neste navegador.
+Implementado no codigo desta copia. A demonstracao da equipe (prints antes e depois)
+ainda e necessaria para VAL-02, PRO-03 e todos os cartoes novos; so entao mover para
+Concluido no Trello.
 
-PROXIMOS PASSOS / PENDENCIAS
-- Abrir o quadro Trello e registrar o ID, titulo, prioridade, responsavel e estado
-  real do cartao correspondente; o quadro nao ficou acessivel durante esta edicao.
-- Demonstrar a edicao e o calculo no navegador e anexar captura antes/depois ou
-  outra evidencia da equipe.
-- Atualizar o estado da demanda no Trello somente apos a demonstracao.
-
-LIMITACOES
-Os dados continuam apenas no localStorage deste navegador; nao ha sincronizacao,
-servidor ou banco de dados. A mudanca nao implementa autenticacao nem altera as
-demais telas. Nao foram produzidos casos formais de teste, conforme a orientacao
-didatica dos materiais; a demonstracao funcional ainda deve ser registrada pela
-equipe.
+PENDENCIAS E LIMITACOES
+- UX-05: a regra final (excluir de vez ou apenas inativar) depende do cliente.
+- BUS-04: a busca tambem ignora acentos; confirmar com o cliente se isso e desejado.
+- DUV-06 (estoque minimo por produto) e DUV-13 (aceitar preco zero) dependem do cliente.
+- Os dados ficam apenas no localStorage deste navegador; nao ha sincronizacao, servidor
+  ou banco de dados.
+- Nao foram produzidos casos formais de teste, conforme a orientacao didatica dos
+  materiais.
